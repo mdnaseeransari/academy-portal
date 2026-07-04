@@ -56,6 +56,7 @@ Route::redirect('/iit-jee-neet', '/results', 301);
 Route::redirect('/class-11t12', '/courses', 301);
 Route::redirect('/admin-panel', '/about', 301);
 Route::redirect('/class-7t10', '/courses', 301);
+Route::redirect('/videos', '/courses', 301);
 
 // Also handle www vs non-www variations
 Route::redirect('/about-us', '/about', 301);

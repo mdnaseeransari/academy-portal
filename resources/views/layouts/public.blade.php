@@ -15,8 +15,8 @@
     <meta name="keywords" content="@yield('meta_keywords', 'coaching near kakarmatta, coaching near DLW varanasi, best coaching institute varanasi, IIT JEE coaching varanasi, NEET coaching varanasi, optimal classes varanasi, class 6 to 12 coaching varanasi')">
 
     {{-- Canonical URL --}}
-    <link rel="canonical" href="https://optimalclasses.in{{ request()->getPathInfo() }}">
-
+    <link rel="canonical" href="https://www.optimalclasses.in{{ request()->getPathInfo() }}">
+    
     {{-- Robots --}}
     <meta name="robots" content="index, follow">
 
