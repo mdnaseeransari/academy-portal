@@ -1,10 +1,8 @@
 name: Monthly Database Backup
-
 on:
   schedule:
     - cron: '0 0 1 * *'
   workflow_dispatch:
-
 jobs:
   backup:
     runs-on: ubuntu-latest
@@ -18,11 +16,20 @@ jobs:
         run: |
           pg_dump \
             -h ${{ secrets.NEON_HOST }} \
+            -p 5432 \
             -U ${{ secrets.NEON_USERNAME }} \
             -d ${{ secrets.NEON_DATABASE }} \
             --no-acl \
             --no-owner \
             -f backup_$(date +%Y_%m).sql
+
+      - name: Verify backup
+        run: |
+          if [ ! -s backup_$(date +%Y_%m).sql ]; then
+            echo "Backup file is empty! Failing."
+            exit 1
+          fi
+          echo "Backup size: $(du -sh backup_$(date +%Y_%m).sql)"
 
       - name: Checkout backup repository
         uses: actions/checkout@v4
