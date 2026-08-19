@@ -283,7 +283,7 @@ class StudentController extends Controller
         
         $request->validate([
             'assignment_id' => 'required|exists:assignments,id',
-            'file' => 'required|file|mimes:pdf,doc,docx|max:5120'
+            'file' => 'required|file|mimes:pdf,doc,docx|mimetypes:application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document|max:5120'
         ]);
 
         $assignment = Assignment::findOrFail($request->assignment_id);

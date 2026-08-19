@@ -623,7 +623,7 @@ class TeacherController extends Controller
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
             'due_date' => 'required|date|after:today',
-            'file' => 'nullable|file|mimes:pdf,doc,docx|max:5120',
+            'file' => 'nullable|file|mimes:pdf,doc,docx|mimetypes:application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document|max:5120',
         ]);
 
         $teacher = auth()->user()->teacher;

@@ -12,10 +12,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            AdminSeeder::class,
             // ClassSeeder::class,
-            // TeacherSeeder::class,
-            // StudentSeeder::class,
             // AttendanceSeeder::class,
             // MarksSeeder::class,
             // TimetableSeeder::class,
