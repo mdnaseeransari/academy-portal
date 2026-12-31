@@ -21,29 +21,85 @@ use Carbon\Carbon;
 class TeacherController extends Controller
 {
     /**
+     * Get all class IDs assigned to the teacher via class_teacher or timetable.
+     */
+    private function assignedClassIds(Teacher $teacher): array
+    {
+        $timetableClassIds = Timetable::where('teacher_id', $teacher->user_id)->pluck('class_id');
+        $classTeacherClassIds = $teacher->classes()->pluck('classes.id');
+
+        return $timetableClassIds
+            ->concat($classTeacherClassIds)
+            ->unique()
+            ->filter()
+            ->map(fn ($id) => (int) $id)
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Abort with 403 unless the given class ID is assigned to the teacher.
+     */
+    private function authorizeClass(Teacher $teacher, int|string|null $classId): void
+    {
+        if ($classId === null || $classId === '' || (!is_int($classId) && !ctype_digit((string) $classId))) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        if (!in_array((int) $classId, $this->assignedClassIds($teacher), true)) {
+            abort(403, 'Unauthorized action.');
+        }
+    }
+
+    /**
+     * Abort with 403 unless every submitted student ID belongs to the given class.
+     */
+    private function authorizeClassStudents(int|string $classId, array $studentIds): void
+    {
+        if (empty($studentIds)) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        foreach ($studentIds as $id) {
+            if (!is_int($id) && !ctype_digit((string) $id)) {
+                abort(403, 'Unauthorized action.');
+            }
+        }
+
+        $uniqueIds = array_values(array_unique(array_map('intval', $studentIds)));
+
+        $matchingCount = Student::where('class_id', (int) $classId)
+            ->whereIn('id', $uniqueIds)
+            ->count();
+
+        if ($matchingCount !== count($uniqueIds)) {
+            abort(403, 'Unauthorized action.');
+        }
+    }
+
+    /**
      * Display teacher dashboard.
      */
     public function dashboard()
     {
         $teacher = auth()->user()->teacher;
         if (!$teacher) abort(403, 'No teacher profile found.');
-        $classes = $teacher->classes;
-        $classIds = $classes->pluck('id');
+        $classIds = $this->assignedClassIds($teacher);
         
-        $totalStudents = Student::whereIn('class_id', $classIds)->count();
+        $totalStudents = empty($classIds) ? 0 : Student::whereIn('class_id', $classIds)->count();
         $today = Carbon::today()->toDateString();
         
-        $presentToday = Attendance::whereIn('class_id', $classIds)
+        $presentToday = empty($classIds) ? 0 : Attendance::whereIn('class_id', $classIds)
             ->where('date', $today)
             ->where('status', 'present')
             ->count();
             
-        $absentToday = Attendance::whereIn('class_id', $classIds)
+        $absentToday = empty($classIds) ? 0 : Attendance::whereIn('class_id', $classIds)
             ->where('date', $today)
             ->where('status', 'absent')
             ->count();
             
-        $assignmentsCount = Assignment::count();
+        $assignmentsCount = empty($classIds) ? 0 : Assignment::whereIn('class_id', $classIds)->count();
         
         $stats = [
             'total_students' => $totalStudents,
@@ -81,18 +137,26 @@ class TeacherController extends Controller
         $teacher = auth()->user()->teacher;
         if (!$teacher) abort(403, 'No teacher profile found.');
         
-        $classes = AcademicClass::all();
+        $assignedClassIds = $this->assignedClassIds($teacher);
+        $classes = empty($assignedClassIds)
+            ? collect()
+            : AcademicClass::whereIn('id', $assignedClassIds)->orderBy('name')->get();
         
         // Manual mode variables
         $manual_class_id = $request->get('class_id');
         $manual_date = $request->get('date');
         $manual_period = $request->get('period_slot') ? trim($request->get('period_slot')) : null;
 
+        if ($request->filled('class_id')) {
+            $this->authorizeClass($teacher, $manual_class_id);
+        }
+
         $selected_class = null;
         $selected_date = Carbon::today()->toDateString();
         $periodSlot = null;
         $activePeriod = null;
         $isManualMode = false;
+        $class = null;
 
         $students = collect();
         $already_marked = false;
@@ -162,7 +226,7 @@ class TeacherController extends Controller
             }
             
             if (!$activePeriod) {
-                $class = $teacher->classes()->first();
+                $class = $classes->first();
                 $selected_class = $class ? $class->id : null;
             }
             
@@ -193,12 +257,20 @@ class TeacherController extends Controller
      */
     public function markAttendance(Request $request)
     {
+        $teacher = auth()->user()->teacher;
+        if (!$teacher) abort(403, 'No teacher profile found.');
+
+        $this->authorizeClass($teacher, $request->input('class_id'));
+
         $request->validate([
             'class_id' => 'required|exists:classes,id',
             'period_slot' => 'required|string',
-            'attendance' => 'required|array',
+            'attendance' => 'required|array|min:1',
+            'attendance.*.status' => 'required|in:present,absent,late',
             'date' => 'nullable|date',
         ]);
+
+        $this->authorizeClassStudents($request->class_id, array_keys($request->attendance));
 
         $date = $request->get('date', Carbon::today()->toDateString());
         $period_slot = trim($request->period_slot);
@@ -269,6 +341,11 @@ class TeacherController extends Controller
      */
     public function deleteAttendance(Request $request)
     {
+        $teacher = auth()->user()->teacher;
+        if (!$teacher) abort(403, 'No teacher profile found.');
+
+        $this->authorizeClass($teacher, $request->input('class_id'));
+
         $request->validate([
             'class_id' => 'required|exists:classes,id',
             'date' => 'required|date',
@@ -334,11 +411,16 @@ class TeacherController extends Controller
     {
         $teacher = auth()->user()->teacher;
         if (!$teacher) abort(403, 'No teacher profile found.');
-        $classes = AcademicClass::all();
+        $assignedClassIds = $this->assignedClassIds($teacher);
+        $classes = empty($assignedClassIds)
+            ? collect()
+            : AcademicClass::whereIn('id', $assignedClassIds)->orderBy('name')->get();
         
         $selected_class = $request->get('class_id');
-        if (!$selected_class) {
-            $class = $teacher->classes()->first();
+        if ($request->filled('class_id')) {
+            $this->authorizeClass($teacher, $selected_class);
+        } elseif (!$selected_class) {
+            $class = $classes->first();
             $selected_class = $class ? $class->id : null;
         }
 
@@ -355,25 +437,31 @@ class TeacherController extends Controller
 
         $uploaded_exams = collect();
 
-        // Fetch uploaded exams history
-        $uploaded_exams_query = Mark::join('students', 'marks.student_id', '=', 'students.id')
-            ->join('classes', 'students.class_id', '=', 'classes.id')
-            ->select('marks.exam_type', 'marks.subject', 'marks.topic', 'marks.date', 'marks.total_marks', 'classes.name as class_name', 'classes.id as class_id')
-            ->distinct();
+        if (!empty($assignedClassIds)) {
+            // Fetch uploaded exams history for assigned classes only
+            $uploaded_exams_query = Mark::join('students', 'marks.student_id', '=', 'students.id')
+                ->join('classes', 'students.class_id', '=', 'classes.id')
+                ->select('marks.exam_type', 'marks.subject', 'marks.topic', 'marks.date', 'marks.total_marks', 'classes.name as class_name', 'classes.id as class_id')
+                ->whereIn('classes.id', $assignedClassIds)
+                ->distinct();
 
-        if ($selected_class) {
-            $uploaded_exams_query->where('classes.id', $selected_class);
+            if ($selected_class) {
+                $uploaded_exams_query->where('classes.id', $selected_class);
+            }
+
+            $uploaded_exams = $uploaded_exams_query
+                ->orderBy('marks.date', 'desc')
+                ->get();
         }
 
-        $uploaded_exams = $uploaded_exams_query
-            ->orderBy('marks.date', 'desc')
-            ->get();
-
-        // Fetch all scheduled (upcoming) exams across all classes
-        $scheduled_exams_query = ExamSchedule::with(['academicClass', 'creator'])
-            ->where('scheduled_date', '>=', Carbon::today());
-
-        $scheduled_exams = $scheduled_exams_query->orderBy('scheduled_date', 'asc')->get();
+        // Fetch scheduled (upcoming) exams for assigned classes only
+        $scheduled_exams = empty($assignedClassIds)
+            ? collect()
+            : ExamSchedule::with(['academicClass', 'creator'])
+                ->whereIn('class_id', $assignedClassIds)
+                ->where('scheduled_date', '>=', Carbon::today())
+                ->orderBy('scheduled_date', 'asc')
+                ->get();
 
         if ($selected_class) {
             $students = Student::where('class_id', $selected_class)
@@ -401,6 +489,11 @@ class TeacherController extends Controller
      */
     public function saveMarks(Request $request)
     {
+        $teacher = auth()->user()->teacher;
+        if (!$teacher) abort(403, 'No teacher profile found.');
+
+        $this->authorizeClass($teacher, $request->input('class_id'));
+
         $request->validate([
             'class_id' => 'required|exists:classes,id',
             'exam_type' => 'required|string',
@@ -408,8 +501,12 @@ class TeacherController extends Controller
             'topic' => 'required|string|max:255',
             'date' => 'required|date',
             'total_marks' => 'required|numeric|min:1|max:1000',
-            'marks' => 'required|array',
+            'marks' => 'required|array|min:1',
+            'marks.*.marks_obtained' => 'nullable|numeric|min:0|lte:total_marks',
+            'marks.*.remarks' => 'nullable|string|max:255',
         ]);
+
+        $this->authorizeClassStudents($request->class_id, array_keys($request->marks));
 
         $db_exam_type = $this->mapExamType($request->exam_type);
 
@@ -446,15 +543,22 @@ class TeacherController extends Controller
     {
         $teacher = auth()->user()->teacher;
         if (!$teacher) abort(403, 'No teacher profile found.');
-        $class = $teacher->classes()->first();
+        $assignedClassIds = $this->assignedClassIds($teacher);
         
-        $students = $class ? Student::where('class_id', $class->id)->with('user')->get() : collect();
+        $students = empty($assignedClassIds)
+            ? collect()
+            : Student::whereIn('class_id', $assignedClassIds)->with('user')->orderBy('roll_number')->get();
         
-        $recent_remarks = Remark::where('teacher_id', auth()->id())
-            ->with('student.user')
-            ->orderBy('date', 'desc')
-            ->limit(10)
-            ->get();
+        $recent_remarks = empty($assignedClassIds)
+            ? collect()
+            : Remark::where('teacher_id', auth()->id())
+                ->whereHas('student', function ($q) use ($assignedClassIds) {
+                    $q->whereIn('class_id', $assignedClassIds);
+                })
+                ->with('student.user')
+                ->orderBy('date', 'desc')
+                ->limit(10)
+                ->get();
             
         return view('teacher.remarks', compact('students', 'recent_remarks'));
     }
@@ -464,13 +568,17 @@ class TeacherController extends Controller
      */
     public function addRemark(Request $request)
     {
+        $teacher = auth()->user()->teacher;
+        if (!$teacher) abort(403, 'No teacher profile found.');
+
         $request->validate([
             'student_id' => 'required|exists:students,id',
             'remark_text' => 'required|string|min:10|max:500',
             'date' => 'required|date',
         ]);
 
-        $student = Student::with('user')->find($request->student_id);
+        $student = Student::with('user')->findOrFail($request->student_id);
+        $this->authorizeClass($teacher, $student->class_id);
         $studentName = $student->user->name;
 
         Remark::create([
@@ -488,11 +596,16 @@ class TeacherController extends Controller
      */
     public function deleteRemark($id)
     {
-        $remark = Remark::where('id', $id)->where('teacher_id', auth()->id())->first();
-        
-        if (!$remark) {
+        $teacher = auth()->user()->teacher;
+        if (!$teacher) abort(403, 'No teacher profile found.');
+
+        $remark = Remark::with('student')->findOrFail($id);
+
+        if ($remark->teacher_id !== auth()->id()) {
             abort(403, 'Unauthorized action.');
         }
+
+        $this->authorizeClass($teacher, $remark->student?->class_id);
         
         $remark->delete();
         
@@ -508,23 +621,24 @@ class TeacherController extends Controller
         if (!$teacher) abort(403, 'No teacher profile found.');
 
         // Get all classes the teacher is assigned to
-        $timetableClassIds = Timetable::where('teacher_id', $teacher->user_id)->pluck('class_id');
-        $classTeacherClassIds = $teacher->classes()->pluck('classes.id');
-        $allClassIds = $timetableClassIds->concat($classTeacherClassIds)->unique()->filter()->toArray();
+        $allClassIds = $this->assignedClassIds($teacher);
 
-        $classes = AcademicClass::whereIn('id', $allClassIds)->orderBy('name')->get();
+        $classes = empty($allClassIds)
+            ? collect()
+            : AcademicClass::whereIn('id', $allClassIds)->orderBy('name')->get();
 
         $selected_class_id = $request->get('class_id');
         $search = $request->get('search');
 
-        if ($selected_class_id) {
+        if ($request->filled('class_id')) {
+            $this->authorizeClass($teacher, $selected_class_id);
             $query = Student::where('class_id', $selected_class_id)->with('user');
             $selected_class = AcademicClass::find($selected_class_id);
         } else {
             if (!empty($allClassIds)) {
                 $query = Student::whereIn('class_id', $allClassIds)->with('user');
             } else {
-                $query = Student::where('class_id', 0)->with('user');
+                $query = Student::whereRaw('1 = 0')->with('user');
             }
             $selected_class = null;
         }
@@ -574,12 +688,22 @@ class TeacherController extends Controller
      */
     public function assignments()
     {
-        $assignments = Assignment::with(['submissions', 'academicClass', 'creator'])
-            ->withCount('submissions')
-            ->orderBy('created_at', 'desc')
-            ->get();
+        $teacher = auth()->user()->teacher;
+        if (!$teacher) abort(403, 'No teacher profile found.');
 
-        $classes = AcademicClass::orderBy('name')->get();
+        $assignedClassIds = $this->assignedClassIds($teacher);
+
+        $assignments = empty($assignedClassIds)
+            ? collect()
+            : Assignment::with(['submissions', 'academicClass', 'creator'])
+                ->withCount('submissions')
+                ->whereIn('class_id', $assignedClassIds)
+                ->orderBy('created_at', 'desc')
+                ->get();
+
+        $classes = empty($assignedClassIds)
+            ? collect()
+            : AcademicClass::whereIn('id', $assignedClassIds)->orderBy('name')->get();
 
         return view('teacher.assignments', compact('assignments', 'classes'));
     }
@@ -589,8 +713,13 @@ class TeacherController extends Controller
      */
     public function viewSubmissions($assignmentId)
     {
+        $teacher = auth()->user()->teacher;
+        if (!$teacher) abort(403, 'No teacher profile found.');
+
         $assignment = Assignment::with(['submissions.student.user'])
             ->findOrFail($assignmentId);
+
+        $this->authorizeClass($teacher, $assignment->class_id);
 
         return view('teacher.submissions', compact('assignment'));
     }
@@ -600,8 +729,12 @@ class TeacherController extends Controller
      */
     public function updateMarks(Request $request, $submissionId)
     {
+        $teacher = auth()->user()->teacher;
+        if (!$teacher) abort(403, 'No teacher profile found.');
+
         // Use correct model name (AssignmentSubmission, not Submission)
         $submission = AssignmentSubmission::with('assignment')->findOrFail($submissionId);
+        $this->authorizeClass($teacher, $submission->assignment?->class_id);
         
         $request->validate([
             'grade' => 'nullable|string|max:10',
@@ -618,6 +751,11 @@ class TeacherController extends Controller
      */
     public function createAssignment(Request $request)
     {
+        $teacher = auth()->user()->teacher;
+        if (!$teacher) abort(403, 'No teacher profile found.');
+
+        $this->authorizeClass($teacher, $request->input('class_id'));
+
         $request->validate([
             'class_id' => 'required|exists:classes,id',
             'title' => 'required|string|max:255',
@@ -625,8 +763,6 @@ class TeacherController extends Controller
             'due_date' => 'required|date|after:today',
             'file' => 'nullable|file|mimes:pdf,doc,docx|mimetypes:application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document|max:5120',
         ]);
-
-        $teacher = auth()->user()->teacher;
 
         $filePath = null;
         if ($request->hasFile('file')) {
@@ -655,8 +791,13 @@ class TeacherController extends Controller
      */
     public function deleteAssignment($id)
     {
+        $teacher = auth()->user()->teacher;
+        if (!$teacher) abort(403, 'No teacher profile found.');
+
         $assignment = Assignment::with('submissions')
             ->findOrFail($id);
+
+        $this->authorizeClass($teacher, $assignment->class_id);
 
         // Function to extract public ID and type from Cloudinary URL
         $extractCloudinaryInfo = function($url) {
@@ -703,6 +844,11 @@ class TeacherController extends Controller
      */
     public function scheduleExam(Request $request)
     {
+        $teacher = auth()->user()->teacher;
+        if (!$teacher) abort(403, 'No teacher profile found.');
+
+        $this->authorizeClass($teacher, $request->input('class_id'));
+
         $request->validate([
             'class_id'       => 'required|exists:classes,id',
             'subject'        => 'required|string|max:255',
@@ -730,7 +876,11 @@ class TeacherController extends Controller
      */
     public function deleteExamSchedule($id)
     {
+        $teacher = auth()->user()->teacher;
+        if (!$teacher) abort(403, 'No teacher profile found.');
+
         $schedule = ExamSchedule::findOrFail($id);
+        $this->authorizeClass($teacher, $schedule->class_id);
         $schedule->delete();
 
         return redirect()->back()->with('success', 'Exam schedule removed.');
