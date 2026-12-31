@@ -1,13 +1,13 @@
 @extends('layouts.public')
-@section('title', 'Courses & Fee 2026-27 | Class 6-12, IIT JEE, NEET | Optimal Classes Varanasi')
-@section('meta_description', 'Coaching fee for Class 6-12, IIT JEE and NEET at Optimal Classes Kakarmatta Varanasi. Session 2026-27 starts at ₹22,200 with easy installments available.')
+@section('title', 'Courses & Fee 2027-28 | Class 6-12, IIT JEE, NEET | Optimal Classes Varanasi')
+@section('meta_description', 'Coaching fee for Class 6-12, IIT JEE and NEET at Optimal Classes Kakarmatta Varanasi. Session 2027-28 starts at ₹23,400 with easy installments available.')
 @section('meta_keywords', 'coaching fee varanasi, IIT JEE coaching fee varanasi, NEET coaching fee kakarmatta, class 6 to 12 fee varanasi')
 
 @section('content')
 <div class="min-h-screen bg-white">
     <div class="container mx-auto px-6 py-20">
         <h1 class="text-4xl font-bold text-gray-800 text-center mb-4">Courses & Fee Structure</h1>
-        <p class="text-lg text-gray-600 text-center mb-12">Session 2026-27</p>
+        <p class="text-lg text-gray-600 text-center mb-12">Session 2027-28</p>
 
         <!-- Classes 6-10 -->
         <div class="mb-20">
@@ -21,11 +21,11 @@
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
                 @php
                     $secondaryCourses = [
-                        ['title' => 'Pre-Foundation', 'class' => 'Class VI', 'desc' => 'Build a strong Pre-foundation with our tailored program.', 'fee' => '22,200', 'inst' => ['8,880', '8,880', '4,440']],
-                        ['title' => 'Foundation', 'class' => 'Class VII', 'desc' => 'Build a strong foundation with our tailored program.', 'fee' => '22,200', 'inst' => ['8,880', '8,880', '4,440']],
-                        ['title' => 'Spark', 'class' => 'Class VIII', 'desc' => 'Ignite the spark of learning with our advanced curriculum.', 'fee' => '22,200', 'inst' => ['8,880', '8,880', '4,440']],
-                        ['title' => 'Maverick', 'class' => 'Class IX', 'desc' => 'Empower young minds to excel with comprehensive learning.', 'fee' => '30,000', 'inst' => ['12,000', '12,000', '6,000']],
-                        ['title' => 'Ace', 'class' => 'Class X', 'desc' => 'Achieve excellence and ace your board exams with expert guidance.', 'fee' => '30,000', 'inst' => ['12,000', '12,000', '6,000']],
+                        ['title' => 'Pre-Foundation', 'class' => 'Class VI', 'desc' => 'Build a strong Pre-foundation with our tailored program.', 'fee' => '23,400', 'inst' => ['9,500', '9,500', '4,400']],
+                        ['title' => 'Foundation', 'class' => 'Class VII', 'desc' => 'Build a strong foundation with our tailored program.', 'fee' => '23,400', 'inst' => ['9,500', '9,500', '4,400']],
+                        ['title' => 'Spark', 'class' => 'Class VIII', 'desc' => 'Ignite the spark of learning with our advanced curriculum.', 'fee' => '23,400', 'inst' => ['9,500', '9,500', '4,400']],
+                        ['title' => 'Maverick', 'class' => 'Class IX', 'desc' => 'Empower young minds to excel with comprehensive learning.', 'fee' => '32,000', 'inst' => ['12,800', '12,800', '6,400']],
+                        ['title' => 'Ace', 'class' => 'Class X', 'desc' => 'Achieve excellence and ace your board exams with expert guidance.', 'fee' => '32,000', 'inst' => ['12,800', '12,800', '6,400']],
                     ];
                 @endphp
 
@@ -71,8 +71,8 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
                 @php
                     $seniorCourses = [
-                        ['title' => 'Pioneers', 'class' => 'Class XI', 'desc' => 'Lead the way with in-depth preparation for Class XI and competitive exams.', 'fee' => '45,600', 'inst' => ['18,240', '18,240', '9,120']],
-                        ['title' => 'Gurus', 'class' => 'Class XII', 'desc' => 'Master your subjects with advanced learning strategies for board success.', 'fee' => '45,600', 'inst' => ['18,240', '18,240', '9,120']],
+                        ['title' => 'Pioneers', 'class' => 'Class XI', 'desc' => 'Lead the way with in-depth preparation for Class XI and competitive exams.', 'fee' => '48,000', 'inst' => ['19,200', '19,200', '9,600']],
+                        ['title' => 'Gurus', 'class' => 'Class XII', 'desc' => 'Master your subjects with advanced learning strategies for board success.', 'fee' => '48,000', 'inst' => ['19,200', '19,200', '9,600']],
                     ];
                 @endphp
 
@@ -111,11 +111,13 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-gray-700">
                 <div>
                     <p class="font-bold mb-2">One-Time Payment Discount:</p>
-                    <p class="text-lg text-[#2c3e80] font-bold">₹4,000 for Class XI/XII</p>
+                    <p class="text-lg text-[#2c3e80] font-bold">₹1,400 for Class VI/VII/VIII</p>
+                    <p class="text-lg text-[#2c3e80] font-bold">₹2,000 for Class IX/X</p>
+                    <p class="text-lg text-[#2c3e80] font-bold">₹3,000 for Class XI/XII</p>
                 </div>
                 <div>
                     <p class="font-bold mb-2">Registration Fee:</p>
-                    <p class="text-lg text-[#2c3e80] font-bold">₹500</p>
+                    <p class="text-lg text-[#2c3e80] font-bold">₹700</p>
                 </div>
                 <div>
                     <p class="font-bold mb-2">Fee Submission Schedule:</p>
