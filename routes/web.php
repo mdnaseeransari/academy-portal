@@ -63,7 +63,7 @@ Route::post('/contact', function (Illuminate\Http\Request $request) {
     ]);
 
     return redirect()->back()->with('success', 'Thank you! Your message has been sent to the admin.');
-})->name('contact.submit');
+})->middleware('throttle:contact')->name('contact.submit');
 
 // Fix: Add a generic dashboard route that redirects based on role
 Route::get('/dashboard', function () {
@@ -87,7 +87,9 @@ Route::middleware(['auth', 'role:student'])->prefix('student')->name('student.')
     Route::get('/remarks', [StudentController::class, 'remarks'])->name('remarks');
     Route::get('/timetable', [StudentController::class, 'timetable'])->name('timetable');
     Route::get('/contact', [StudentController::class, 'contact'])->name('contact');
-    Route::post('/contact', [StudentController::class, 'submitContact'])->name('contact.submit');
+    Route::post('/contact', [StudentController::class, 'submitContact'])
+        ->middleware('throttle:contact')
+        ->name('contact.submit');
 });
 
 // Teacher routes (middleware: auth, role:teacher)

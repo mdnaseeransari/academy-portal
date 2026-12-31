@@ -774,8 +774,8 @@ class AdminController extends Controller
         return DB::transaction(function() use ($id) {
             $user = User::findOrFail($id);
 
-            if ($user->status !== 'pending') {
-                return redirect()->back()->with('error', 'User is not pending approval.');
+            if ($user->role !== 'student' || $user->status !== 'pending') {
+                return redirect()->back()->with('error', 'Only pending student accounts can be approved.');
             }
 
             // At approval time, create the official Student record using the
@@ -811,6 +811,11 @@ class AdminController extends Controller
     public function rejectUser($id)
     {
         $user = User::findOrFail($id);
+
+        if ($user->role !== 'student' || $user->status !== 'pending') {
+            return redirect()->back()->with('error', 'Only pending student accounts can be rejected.');
+        }
+
         $user->update(['status' => 'rejected']);
         
         return redirect()->back()->with('success', 'Student rejected.');
