@@ -47,7 +47,12 @@
                 <div class="flex justify-between items-start mb-4">
                     <h3 class="text-xl font-bold text-gray-800">{{ $class->name }}</h3>
                     <div class="flex space-x-2">
-                        <button onclick="openEditModal({{ $class->id }}, '{{ $class->name }}', '{{ $class->teacher_id }}')" class="text-blue-500 hover:text-blue-700">
+                        <button type="button"
+                            onclick="openEditModal(this)"
+                            data-id="{{ $class->id }}"
+                            data-name="{{ $class->name }}"
+                            data-teacher-id="{{ $class->teacher_id }}"
+                            class="text-blue-500 hover:text-blue-700">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
                         </button>
                         <form action="{{ route('admin.classes.delete', $class->id) }}" method="POST" class="inline" onsubmit="return confirm('Delete this class?');">
@@ -143,7 +148,11 @@
 </div>
 
 <script>
-function openEditModal(id, name, teacherId) {
+function openEditModal(button) {
+    const id = button.dataset.id;
+    const name = button.dataset.name ?? '';
+    const teacherId = button.dataset.teacherId ?? '';
+
     document.getElementById('edit_class_name').value = name;
     document.getElementById('edit_teacher_id').value = teacherId;
     document.getElementById('editClassForm').action = `/admin/classes/${id}`;

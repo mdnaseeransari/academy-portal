@@ -81,7 +81,8 @@
                     data-id="{{ $student->id }}"
                     data-name="{{ $student->user->name }}"
                     data-email="{{ $student->user->email }}"
-                    data-class="{{ $student->academic_class_id }}"
+                    data-class="{{ $student->class_id }}"
+                    data-class-name="{{ $student->academicClass->name ?? 'Unassigned' }}"
                     data-roll="{{ $student->roll_number }}"
                     data-parent="{{ $student->parent_name }}"
                     data-phone="{{ $student->parent_phone }}"
@@ -357,6 +358,10 @@
                         <p id="view_roll" class="text-sm font-bold text-gray-800"></p>
                     </div>
                     <div>
+                        <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Class</p>
+                        <p id="view_class" class="text-sm font-bold text-gray-800"></p>
+                    </div>
+                    <div>
                         <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Admission Date</p>
                         <p id="view_admission" class="text-sm font-bold text-gray-800"></p>
                     </div>
@@ -417,14 +422,19 @@ function openViewModal(row) {
     document.getElementById('view_name').textContent = row.dataset.name;
     document.getElementById('view_email').textContent = row.dataset.email;
     document.getElementById('view_roll').textContent = row.dataset.roll;
+    document.getElementById('view_class').textContent = row.dataset.className;
     document.getElementById('view_parent').textContent = row.dataset.parent;
     document.getElementById('view_phone').textContent = row.dataset.phone;
     document.getElementById('view_address').textContent = row.dataset.address;
     
     // Format date for display
-    const date = new Date(row.dataset.admission);
-    const options = { year: 'numeric', month: 'short', day: 'numeric' };
-    document.getElementById('view_admission').textContent = date.toLocaleDateString('en-GB', options);
+    if (row.dataset.admission) {
+        const date = new Date(row.dataset.admission);
+        const options = { year: 'numeric', month: 'short', day: 'numeric' };
+        document.getElementById('view_admission').textContent = date.toLocaleDateString('en-GB', options);
+    } else {
+        document.getElementById('view_admission').textContent = 'N/A';
+    }
     
     modal.classList.remove('hidden');
 }

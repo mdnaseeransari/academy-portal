@@ -118,7 +118,7 @@
                         ]),
                         'marks' => $student->marks->take(5)->map(fn($m) => [
                             'subject' => $m->subject,
-                            'score' => $m->score . '/' . $m->total_marks
+                            'score' => ($m->marks_obtained ?? 0) . '/' . $m->total_marks
                         ]),
                         'remarks' => $student->remarks->take(3)->map(fn($r) => [
                             'date' => \Carbon\Carbon::parse($r->date)->format('d M Y'),

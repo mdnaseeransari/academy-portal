@@ -348,11 +348,12 @@ class AdminController extends Controller
             'name'          => 'required|string|max:255',
             'email'         => ['required', 'email', Rule::unique('users', 'email')->ignore($teacher->user_id)],
             'subject'       => 'required|string|max:255',
-            'phone'         => 'nullable|string|regex:/^[0-9]{10}$/|numeric',
+            'phone'         => 'required|string|regex:/^[0-9]{10}$/|numeric',
             'qualification' => 'nullable|string|max:255',
             'academic_class_ids' => 'nullable|array',
             'academic_class_ids.*' => 'exists:classes,id',
         ], [
+            'phone.required' => 'Phone number is required.',
             'phone.regex' => 'Phone number must be exactly 10 digits.',
         ]);
 
