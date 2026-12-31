@@ -268,51 +268,88 @@ function openModal(btn) {
 
     // Attendance
     const attBody = document.getElementById('modalAttendance');
-    attBody.innerHTML = '';
-    if(data.attendance_records.length > 0) {
+    attBody.replaceChildren();
+    if (data.attendance_records.length > 0) {
         data.attendance_records.forEach(rec => {
+            const tr = document.createElement('tr');
+
+            const dateTd = document.createElement('td');
+            dateTd.className = 'px-4 py-2 text-gray-600';
+            dateTd.textContent = rec.date;
+
             const statusBadge = rec.status === 'Present' ? 'text-green-600 font-bold' : 'text-red-600 font-bold';
-            attBody.innerHTML += `
-                <tr>
-                    <td class="px-4 py-2 text-gray-600">${rec.date}</td>
-                    <td class="px-4 py-2 ${statusBadge}">${rec.status}</td>
-                </tr>
-            `;
+            const statusTd = document.createElement('td');
+            statusTd.className = 'px-4 py-2 ' + statusBadge;
+            statusTd.textContent = rec.status;
+
+            tr.appendChild(dateTd);
+            tr.appendChild(statusTd);
+            attBody.appendChild(tr);
         });
     } else {
-        attBody.innerHTML = '<tr><td colspan="2" class="px-4 py-4 text-center text-gray-400 italic">No attendance records found.</td></tr>';
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 2;
+        td.className = 'px-4 py-4 text-center text-gray-400 italic';
+        td.textContent = 'No attendance records found.';
+        tr.appendChild(td);
+        attBody.appendChild(tr);
     }
 
     // Marks
     const marksBody = document.getElementById('modalMarks');
-    marksBody.innerHTML = '';
-    if(data.marks.length > 0) {
+    marksBody.replaceChildren();
+    if (data.marks.length > 0) {
         data.marks.forEach(m => {
-            marksBody.innerHTML += `
-                <tr>
-                    <td class="px-4 py-2 text-gray-600">${m.subject}</td>
-                    <td class="px-4 py-2 font-bold text-[#2c3e80]">${m.score}</td>
-                </tr>
-            `;
+            const tr = document.createElement('tr');
+
+            const subjectTd = document.createElement('td');
+            subjectTd.className = 'px-4 py-2 text-gray-600';
+            subjectTd.textContent = m.subject;
+
+            const scoreTd = document.createElement('td');
+            scoreTd.className = 'px-4 py-2 font-bold text-[#2c3e80]';
+            scoreTd.textContent = m.score;
+
+            tr.appendChild(subjectTd);
+            tr.appendChild(scoreTd);
+            marksBody.appendChild(tr);
         });
     } else {
-        marksBody.innerHTML = '<tr><td colspan="2" class="px-4 py-4 text-center text-gray-400 italic">No marks recorded.</td></tr>';
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 2;
+        td.className = 'px-4 py-4 text-center text-gray-400 italic';
+        td.textContent = 'No marks recorded.';
+        tr.appendChild(td);
+        marksBody.appendChild(tr);
     }
 
     // Remarks
     const remarksDiv = document.getElementById('modalRemarks');
-    remarksDiv.innerHTML = '';
-    if(data.remarks.length > 0) {
+    remarksDiv.replaceChildren();
+    if (data.remarks.length > 0) {
         data.remarks.forEach(r => {
-            remarksDiv.innerHTML += `
-                <div class="bg-gray-50 p-3 rounded-lg border border-gray-100">
-                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-tighter mb-1">${r.date}</p>
-                    <p class="text-xs text-gray-600 italic leading-relaxed">"${r.text}"</p>
-                </div>
-            `;
+            const card = document.createElement('div');
+            card.className = 'bg-gray-50 p-3 rounded-lg border border-gray-100';
+
+            const dateP = document.createElement('p');
+            dateP.className = 'text-[10px] font-bold text-gray-400 uppercase tracking-tighter mb-1';
+            dateP.textContent = r.date;
+
+            const textP = document.createElement('p');
+            textP.className = 'text-xs text-gray-600 italic leading-relaxed';
+            textP.textContent = '"' + r.text + '"';
+
+            card.appendChild(dateP);
+            card.appendChild(textP);
+            remarksDiv.appendChild(card);
         });
     } else {
-        remarksDiv.innerHTML = '<p class="text-xs text-gray-400 italic">No remarks provided yet.</p>';
+        const emptyP = document.createElement('p');
+        emptyP.className = 'text-xs text-gray-400 italic';
+        emptyP.textContent = 'No remarks provided yet.';
+        remarksDiv.appendChild(emptyP);
     }
 
     document.getElementById('studentModal').classList.remove('hidden');
