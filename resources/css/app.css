@@ -4,6 +4,41 @@
 
 [x-cloak] { display: none !important; }
 
+@layer base {
+    html,
+    body {
+        overflow-x: clip;
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    summary:focus-visible {
+        outline: 2px solid #d97706;
+        outline-offset: 2px;
+    }
+}
+
+@layer components {
+    .btn-accent {
+        @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[#b45309] px-6 py-3 text-sm sm:text-base font-bold text-white shadow-sm transition-all duration-200 hover:bg-[#92400e] hover:shadow-md active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d97706] focus-visible:ring-offset-2;
+    }
+
+    .btn-brand {
+        @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[#2c3e80] px-6 py-3 text-sm sm:text-base font-bold text-white shadow-sm transition-all duration-200 hover:bg-[#1e2d5e] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2c3e80] focus-visible:ring-offset-2;
+    }
+
+    .btn-brand-outline {
+        @apply inline-flex items-center justify-center gap-2 rounded-xl border-2 border-[#2c3e80] bg-white px-6 py-3 text-sm sm:text-base font-bold text-[#2c3e80] shadow-sm transition-all duration-200 hover:bg-[#eef2fb] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2c3e80] focus-visible:ring-offset-2;
+    }
+
+    .card-modern {
+        @apply rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl;
+    }
+}
+
 @media (max-width: 640px) {
     /* Wide tables scroll sideways instead of squeezing names onto several lines */
     .overflow-x-auto > table { min-width: 44rem; }

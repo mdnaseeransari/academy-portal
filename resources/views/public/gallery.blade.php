@@ -5,20 +5,17 @@
 
 @section('content')
 <!-- Gallery Header Section -->
-<div class="bg-[#2c3e80] py-20 text-white relative overflow-hidden">
-    <div class="absolute inset-0 bg-white/5 opacity-50 pattern-dots"></div>
-    <div class="container mx-auto px-6 text-center relative z-10 animate-fade-in-up">
-        <h1 class="text-4xl md:text-6xl font-black mb-6 drop-shadow-lg tracking-tight">Visions of Excellence</h1>
-        <p class="text-xl md:text-2xl text-white/80 max-w-3xl mx-auto leading-relaxed font-medium">
+<section class="bg-gradient-to-br from-[#1e2d5e] via-[#2c3e80] to-[#1e2d5e] py-16 sm:py-20 text-white relative overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+        <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold mb-4 tracking-tight">Visions of Excellence</h1>
+        <p class="text-base sm:text-xl text-slate-200 max-w-3xl mx-auto leading-relaxed font-medium">
             Explore our state-of-the-art facilities, dynamic classrooms, and memorable campus moments.
         </p>
     </div>
-</div>
+</section>
 
-<div class="min-h-screen bg-white">
-    <div class="container mx-auto px-6 py-24">
-        
-
+<div class="bg-slate-50 py-14 sm:py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <!-- Gallery Grid -->
         <div class="gallery-masonry">
             @php
@@ -52,8 +49,8 @@
             @endphp
 
             @foreach($gallery as $item)
-            <div class="gallery-item group relative bg-gray-100 shadow-lg hover:shadow-2xl transition-all duration-500 animate-fade-in">
-                <img src="{{ asset('images/gallary/' . $item['img']) }}" class="gallery-masonry-img group-hover:scale-110 transition-transform duration-700" alt="Optimal Classes - {{ $item['title'] }}" loading="lazy" decoding="async">
+            <div class="gallery-item group relative bg-white border border-slate-200/80 shadow-sm hover:shadow-xl transition-all duration-300">
+                <img src="{{ asset('images/gallary/' . $item['img']) }}" class="gallery-masonry-img group-hover:scale-105 transition-transform duration-500" alt="Optimal Classes - {{ $item['title'] }}" loading="lazy" decoding="async">
             </div>
             @endforeach
         </div>
@@ -63,14 +60,14 @@
 <style>
 .gallery-masonry {
     column-count: 4;
-    column-gap: 10px;
+    column-gap: 14px;
 }
 .gallery-item {
     display: inline-block;
     width: 100%;
-    margin-bottom: 10px;
+    margin-bottom: 14px;
     break-inside: avoid;
-    border-radius: 10px;
+    border-radius: 14px;
     overflow: hidden;
 }
 .gallery-masonry-img {
@@ -79,7 +76,6 @@
     display: block;
 }
 
-/* Media Queries for responsive column count */
 @media (max-width: 992px) {
     .gallery-masonry {
         column-count: 3;
@@ -88,26 +84,11 @@
 @media (max-width: 576px) {
     .gallery-masonry {
         column-count: 2;
+        column-gap: 10px;
     }
-}
-
-@keyframes fade-in {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-.animate-fade-in {
-    animation: fade-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-@keyframes fade-in-up {
-    from { opacity: 0; transform: translateY(30px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-.animate-fade-in-up {
-    animation: fade-in-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-.pattern-dots {
-    background-image: radial-gradient(rgba(255, 255, 255, 0.2) 1px, transparent 1px);
-    background-size: 30px 30px;
+    .gallery-item {
+        margin-bottom: 10px;
+    }
 }
 </style>
 @endsection
