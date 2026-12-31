@@ -49,6 +49,11 @@
 
 </div>
 
+<div class="bg-white px-6 pt-8 flex flex-col sm:flex-row justify-center gap-3">
+    <a href="{{ route('courses') }}" class="bg-[#2c3e80] text-white text-center px-8 py-3 rounded-lg hover:bg-[#1e2d5e] transition font-bold">View Courses</a>
+    <a href="{{ route('contact') }}" class="border border-[#2c3e80] text-[#2c3e80] text-center px-8 py-3 rounded-lg hover:bg-gray-50 transition font-bold">Contact Us</a>
+</div>
+
 <div class="bg-white py-20">
     <div class="container mx-auto px-6">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-12">

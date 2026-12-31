@@ -155,7 +155,7 @@
         </div>
 
         <!-- Desktop Navigation -->
-        <div class="hidden md:flex items-center gap-8">
+        <div class="hidden lg:flex items-center gap-5 xl:gap-8 whitespace-nowrap">
             <a href="/#home" class="text-sm font-medium text-gray-700 hover:text-[#2c3e80] transition">Home</a>
             <a href="{{ route('about') }}" class="text-sm font-medium text-gray-700 hover:text-[#2c3e80] transition">About Us</a>
             <a href="{{ route('courses') }}" class="text-sm font-medium text-gray-700 hover:text-[#2c3e80] transition">Courses & Fee</a>
@@ -164,7 +164,7 @@
             <a href="{{ route('contact') }}" class="text-sm font-medium text-gray-700 hover:text-[#2c3e80] transition">Contact</a>
         </div>
 
-        <div class="flex items-center gap-4">
+        <div class="flex items-center gap-4 ml-auto lg:ml-0 mr-3 lg:mr-0">
             @if (Route::has('login'))
                 @auth
                     {{-- Only show Dashboard if user is fully approved --}}
@@ -178,17 +178,17 @@
                         </form>
                     @endif
                 @else
-                    <a href="{{ route('login') }}" class="bg-[#2c3e80] text-white px-4 py-2 rounded-lg hover:bg-[#1e2d5e] transition font-medium text-sm">Login</a>
+                    <a href="{{ route('login') }}" class="hidden sm:inline-block bg-[#2c3e80] text-white px-4 py-2 rounded-lg hover:bg-[#1e2d5e] transition font-medium text-sm">Login</a>
                     @if (Route::has('register'))
-                        <a href="{{ route('register') }}" class="bg-white text-gray-700 border border-gray-300 px-4 py-2 rounded-lg hover:bg-gray-50 text-sm transition font-medium">Register</a>
+                        <a href="{{ route('register') }}" class="hidden sm:inline-block bg-white text-gray-700 border border-gray-300 px-4 py-2 rounded-lg hover:bg-gray-50 text-sm transition font-medium">Register</a>
                     @endif
                 @endauth
             @endif
         </div>
 
         <!-- Mobile Menu Button -->
-        <div class="md:hidden">
-            <button id="mobile-menu-button" class="text-gray-700 hover:text-[#2c3e80] focus:outline-none">
+        <div class="lg:hidden">
+            <button id="mobile-menu-button" type="button" aria-label="Open menu" aria-controls="mobile-menu" aria-expanded="false" class="p-2 -mr-2 text-gray-700 hover:text-[#2c3e80] focus:outline-none">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
                 </svg>
@@ -197,7 +197,7 @@
     </nav>
 
     <!-- Mobile Menu -->
-    <div id="mobile-menu" class="md:hidden fixed left-0 right-0 z-40 bg-white border-b border-gray-100 px-6 py-4 hidden overflow-y-auto">
+    <div id="mobile-menu" class="lg:hidden fixed left-0 right-0 z-40 bg-white border-b border-gray-100 px-6 py-4 hidden overflow-y-auto">
         <div class="flex flex-col gap-4">
             <a href="/#home" class="text-sm font-medium text-gray-700 hover:text-[#2c3e80] transition">Home</a>
             <a href="{{ route('about') }}" class="text-sm font-medium text-gray-700 hover:text-[#2c3e80] transition">About Us</a>
@@ -259,10 +259,10 @@
                 </p>
             </div>
             <div class="text-center">
-                <p class="text-sm">Optimal Classes © 2026. All Rights Reserved.</p>
+                <p class="text-sm">Optimal Classes © {{ date('Y') }}. All Rights Reserved.</p>
             </div>
-            <div class="text-right">
-                <div class="flex justify-end gap-4">
+            <div class="text-center md:text-right">
+                <div class="flex justify-center md:justify-end gap-4">
                     <a href="https://www.facebook.com/people/Optimal-Classes/61551640119156/?mibextid=wwXIfr&rdid=xltLHPzFAMo6iKTS&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F19kS34o7fS%2F%3Fmibextid%3DwwXIfr" target="_blank" rel="noreferrer" class="text-sm hover:text-gray-300 transition">Facebook</a>
                     <a href="https://www.instagram.com/optimal_classes?igsh=M3Iwc280YW1oaHVh&utm_source=qr" target="_blank" rel="noreferrer" class="text-sm hover:text-gray-300 transition">Instagram</a>
                     <a href="https://www.youtube.com/@Optimal_Classes" target="_blank" rel="noreferrer" class="text-sm hover:text-gray-300 transition">YouTube</a>
@@ -280,8 +280,20 @@
                 mobileMenuButton.addEventListener('click', function() {
                     const mobileMenu = document.getElementById('mobile-menu');
                     if (mobileMenu) {
-                        mobileMenu.classList.toggle('hidden');
+                        const hidden = mobileMenu.classList.toggle('hidden');
+                        mobileMenuButton.setAttribute('aria-expanded', String(!hidden));
                     }
+                });
+
+                const closeMenu = function() {
+                    document.getElementById('mobile-menu').classList.add('hidden');
+                    mobileMenuButton.setAttribute('aria-expanded', 'false');
+                };
+                document.querySelectorAll('#mobile-menu a').forEach(function(link) {
+                    link.addEventListener('click', closeMenu);
+                });
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape') closeMenu();
                 });
             }
 
