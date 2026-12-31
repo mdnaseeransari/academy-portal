@@ -283,16 +283,24 @@ class StudentController extends Controller
         
         $request->validate([
             'assignment_id' => 'required|exists:assignments,id',
-            'file' => 'required|file|mimes:pdf,doc,docx|mimetypes:application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document|max:5120'
         ]);
 
         $assignment = Assignment::findOrFail($request->assignment_id);
-        
-        if (now() > $assignment->due_date && $assignment->due_date !== null) {
-            return back()->withErrors(['file' => 'Assignment deadline has passed.']);
+
+        if ((int) $assignment->class_id !== (int) $student->class_id) {
+            abort(403, 'Unauthorized action.');
         }
 
-        $student = Auth::user()->student;
+        $request->validate([
+            'file' => 'required|file|mimes:pdf,doc,docx|mimetypes:application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document|max:5120'
+        ]);
+        
+        if ($assignment->due_date !== null) {
+            $deadline = \Carbon\Carbon::parse($assignment->due_date, 'Asia/Kolkata')->endOfDay();
+            if (now('Asia/Kolkata')->gt($deadline)) {
+                return back()->withErrors(['file' => 'Assignment deadline has passed.']);
+            }
+        }
 
         $exists = AssignmentSubmission::where('assignment_id', $request->assignment_id)
             ->where('student_id', $student->id)
@@ -308,7 +316,7 @@ class StudentController extends Controller
         ]);
         $fileUrl = $result['secure_url'];
         
-        $status = (now() > $assignment->due_date) ? 'late' : 'submitted';
+        $status = 'submitted';
 
         AssignmentSubmission::create([
             'assignment_id' => $request->assignment_id,

@@ -71,7 +71,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             @forelse($pending as $assignment)
                 @php
-                    $isOverdue = \Carbon\Carbon::parse($assignment->due_date)->isPast();
+                    $isOverdue = $assignment->due_date !== null && now('Asia/Kolkata')->gt(\Carbon\Carbon::parse($assignment->due_date, 'Asia/Kolkata')->endOfDay());
                     $isSubmitted = $assignment->submissions_count > 0; // Assuming this is passed or checked via relationship
                 @endphp
                 <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 flex flex-col justify-between">

@@ -50,6 +50,16 @@
     <p class="text-sm text-gray-500">Select class and exam type to enter student results.</p>
 </div>
 
+@if($errors->any())
+    <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4">
+        <ul class="list-disc pl-5">
+            @foreach($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+@endif
+
 <!-- Schedule a Test Section -->
 <div class="bg-indigo-50 rounded-xl shadow-sm border border-[#2c3e80] p-6 mb-8 relative overflow-hidden">
     <!-- Decorative background element -->
@@ -263,6 +273,20 @@
                     </thead>
                     <tbody class="divide-y divide-gray-100">
                         @foreach($students as $student)
+                        @php
+                            $prevMark = $previous_marks[$student->id] ?? null;
+                            $hasOldMarks = old('marks') !== null;
+                            $oldStudentMark = old("marks.{$student->id}");
+                            $isAbsent = $hasOldMarks
+                                ? isset($oldStudentMark['absent'])
+                                : ($prevMark && $prevMark->marks_obtained == 0);
+                            $marksValue = $hasOldMarks
+                                ? ($oldStudentMark['marks_obtained'] ?? '')
+                                : ($prevMark->marks_obtained ?? '');
+                            $remarksValue = $hasOldMarks
+                                ? ($oldStudentMark['remarks'] ?? '')
+                                : ($prevMark->remarks ?? '');
+                        @endphp
                         <tr class="hover:bg-gray-50 transition">
                             <td class="px-6 py-4">
                                 <span class="text-sm font-bold text-gray-800">{{ $student->roll_number }}</span>
@@ -275,24 +299,28 @@
                                     <input type="number" 
                                            name="marks[{{ $student->id }}][marks_obtained]" 
                                            min="0" max="{{ $total_marks }}"
-                                           value="{{ $previous_marks[$student->id]->marks_obtained ?? '' }}"
-                                           class="w-20 border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-[#2c3e80] focus:border-[#2c3e80] transition"
+                                           value="{{ $marksValue }}"
+                                           class="w-20 border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-[#2c3e80] focus:border-[#2c3e80] transition {{ $isAbsent ? 'bg-gray-100 cursor-not-allowed' : '' }}"
+                                           {{ $isAbsent ? 'disabled' : '' }}
                                            placeholder="0">
                                     <span class="text-xs text-gray-400 font-bold">/ {{ $total_marks }}</span>
                                 </div>
+                                @error("marks.{$student->id}.marks_obtained")
+                                    <p class="text-red-500 text-xs mt-1 font-medium">{{ $message }}</p>
+                                @enderror
                             </td>
                             <td class="px-6 py-4 text-center">
                                 <input type="checkbox" 
                                        name="marks[{{ $student->id }}][absent]" 
                                        id="absent_{{ $student->id }}"
-                                       {{ isset($previous_marks[$student->id]) && $previous_marks[$student->id]->marks_obtained == 0 ? 'checked' : '' }}
+                                       {{ $isAbsent ? 'checked' : '' }}
                                        class="w-5 h-5 rounded border-gray-300 text-[#2c3e80] focus:ring-[#2c3e80] transition accent-[#2c3e80]"
                                        onchange="toggleMarks({{ $student->id }})">
                             </td>
                             <td class="px-6 py-4">
                                 <input type="text" 
                                        name="marks[{{ $student->id }}][remarks]" 
-                                       value="{{ $previous_marks[$student->id]->remarks ?? '' }}"
+                                       value="{{ $remarksValue }}"
                                        placeholder="Feedback..."
                                        class="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-[#2c3e80] focus:border-[#2c3e80] transition">
                             </td>

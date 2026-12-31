@@ -1325,6 +1325,12 @@ class AdminController extends Controller
             'date' => 'required|date',
             'total_marks' => 'required|numeric|min:1|max:1000',
             'marks' => 'required|array',
+            'marks.*.marks_obtained' => 'nullable|numeric|min:0|lte:total_marks',
+            'marks.*.remarks' => 'nullable|string|max:255',
+        ], [
+            'marks.*.marks_obtained.numeric' => 'Marks obtained must be a valid number.',
+            'marks.*.marks_obtained.min' => 'Marks obtained cannot be less than 0.',
+            'marks.*.marks_obtained.lte' => 'Marks obtained cannot exceed total marks (' . $request->total_marks . ').',
         ]);
 
         $db_exam_type = $this->mapExamType($request->exam_type);
