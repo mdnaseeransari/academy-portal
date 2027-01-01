@@ -1,71 +1,31 @@
 @extends('layouts.app')
 
 @push('sidebar-links')
-    <!-- Dashboard -->
-    <a href="{{ route('teacher.dashboard') }}" class="flex items-center gap-3 px-4 py-2.5 text-white/80 hover:text-white hover:bg-white/10 rounded-lg mx-2 text-sm transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
-        Dashboard
-    </a>
-    
-    <!-- Mark Attendance -->
-    <a href="{{ route('teacher.attendance') }}" class="flex items-center gap-3 px-4 py-2.5 text-white/80 hover:text-white hover:bg-white/10 rounded-lg mx-2 text-sm transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002-2z"></path></svg>
-        Mark Attendance
-    </a>
-    
-    <!-- Upload Marks -->
-    <a href="{{ route('teacher.marks') }}" class="flex items-center gap-3 px-4 py-2.5 text-white/80 hover:text-white hover:bg-white/10 rounded-lg mx-2 text-sm transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
-        Upload Marks
-    </a>
-    
-    <!-- Add Remark -->
-    <a href="{{ route('teacher.remarks') }}" class="flex items-center gap-3 px-4 py-2.5 text-white/80 hover:text-white hover:bg-white/10 rounded-lg mx-2 text-sm transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"></path></svg>
-        Add Remark
-    </a>
-    
-    <!-- My Students (Active) -->
-    <a href="{{ route('teacher.students') }}" class="flex items-center gap-3 px-4 py-2.5 text-white bg-white/20 rounded-lg mx-2 text-sm font-medium">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-        My Students
-    </a>
-    
-    <!-- Assignments -->
-    <a href="{{ route('teacher.assignments') }}" class="flex items-center gap-3 px-4 py-2.5 {{ request()->routeIs('teacher.assignments*') ? 'text-white bg-white/20 font-medium' : 'text-white/80 hover:text-white hover:bg-white/10' }} rounded-lg mx-2 text-sm transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
-        Assignments
-    </a>
-    
-    <!-- Timetable -->
-    <a href="{{ route('teacher.timetable') }}" class="flex items-center gap-3 px-4 py-2.5 text-white/80 hover:text-white hover:bg-white/10 rounded-lg mx-2 text-sm transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-        Timetable
-    </a>
+    @include('partials.teacher-sidebar-links')
 @endpush
 
 @section('content')
 <div class="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
     <div>
-        <h1 class="text-2xl font-bold text-gray-800">My Students — {{ $class ? $class->name : 'All Assigned Classes' }}</h1>
-        <p class="text-sm text-gray-500 font-medium">{{ $students->total() }} students enrolled</p>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">My Students — {{ $class ? $class->name : 'All Assigned Classes' }}</h1>
+        <p class="text-sm text-slate-600 font-medium mt-1">{{ $students->total() }} students enrolled</p>
     </div>
 </div>
 
 <!-- Search Bar & Filters -->
-<div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-8">
+<div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 mb-8">
     <form action="{{ route('teacher.students') }}" method="GET" class="flex flex-wrap items-end gap-4">
         <!-- Search Input -->
-        <div class="flex-grow min-w-[250px]">
-            <label class="block text-xs font-bold text-gray-500 uppercase mb-2">Search Students</label>
+        <div class="flex-grow min-w-[220px]">
+            <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Search Students</label>
             <input type="text" name="search" value="{{ $search }}" placeholder="Search by name or roll number"
-                class="w-full border-gray-300 rounded-lg focus:ring-[#2c3e80] focus:border-[#2c3e80] text-sm px-3 py-2">
+                class="w-full bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2c3e80]/20 focus:border-[#2c3e80] text-sm px-3.5 py-2.5 text-slate-800">
         </div>
 
         <!-- Class Filter Dropdown -->
-        <div class="w-64">
-            <label class="block text-xs font-bold text-gray-500 uppercase mb-2">Filter by Class</label>
-            <select name="class_id" onchange="this.form.submit()" class="w-full border border-gray-300 rounded-lg focus:ring-[#2c3e80] focus:border-[#2c3e80] text-sm px-3 py-2">
+        <div class="w-full sm:w-64">
+            <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Filter by Class</label>
+            <select name="class_id" onchange="this.form.submit()" class="w-full bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2c3e80]/20 focus:border-[#2c3e80] text-sm px-3.5 py-2.5 text-slate-800">
                 <option value="">All Assigned Classes</option>
                 @foreach($classes as $c)
                     <option value="{{ $c->id }}" {{ $selected_class_id == $c->id ? 'selected' : '' }}>
@@ -76,7 +36,7 @@
         </div>
 
         <div class="flex items-center gap-3">
-            <button type="submit" class="bg-[#2c3e80] text-white px-6 py-2 rounded-lg hover:bg-[#1e2d5e] transition font-bold text-sm h-[42px]">
+            <button type="submit" class="btn-brand px-6 py-2.5 rounded-xl text-sm h-[42px]">
                 Search
             </button>
             @if($search || $selected_class_id)
@@ -87,24 +47,24 @@
 </div>
 
 <!-- Students Table -->
-<div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+<div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
     <div class="overflow-x-auto">
         <table class="w-full text-left">
-            <thead class="bg-gray-50">
+            <thead class="bg-[#2c3e80] text-white">
                 <tr>
-                    <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Roll No</th>
-                    <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Name</th>
-                    <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Parent Name</th>
-                    <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Parent Phone</th>
-                    <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Attendance %</th>
-                    <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider text-right">Action</th>
+                    <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider">Roll No</th>
+                    <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider">Name</th>
+                    <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider">Parent Name</th>
+                    <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider">Parent Phone</th>
+                    <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider">Attendance %</th>
+                    <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-right">Action</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-gray-100">
+            <tbody class="divide-y divide-slate-100">
                 @forelse($students as $student)
                 @php
                     $attendance = $student->attendance_percentage ?? 0;
-                    $badgeClass = $attendance >= 75 ? 'bg-green-100 text-green-700' : ($attendance >= 50 ? 'bg-yellow-100 text-yellow-700' : 'bg-red-100 text-red-700');
+                    $badgeClass = $attendance >= 75 ? 'bg-emerald-100 text-emerald-800' : ($attendance >= 50 ? 'bg-amber-100 text-amber-800' : 'bg-red-100 text-red-800');
                     
                     $studentData = [
                         'name' => $student->user->name,
@@ -126,18 +86,18 @@
                         ])
                     ];
                 @endphp
-                <tr class="hover:bg-gray-50 transition">
+                <tr class="hover:bg-slate-50/80 transition">
                     <td class="px-6 py-4">
-                        <span class="text-sm font-bold text-gray-800">{{ $student->roll_number }}</span>
+                        <span class="text-sm font-bold text-slate-900">{{ $student->roll_number }}</span>
                     </td>
                     <td class="px-6 py-4">
-                        <span class="text-sm font-medium text-gray-800">{{ $student->user->name }}</span>
+                        <span class="text-sm font-semibold text-slate-800">{{ $student->user->name }}</span>
                     </td>
                     <td class="px-6 py-4">
-                        <span class="text-sm text-gray-600">{{ $student->parent_name ?? 'N/A' }}</span>
+                        <span class="text-sm text-slate-600">{{ $student->parent_name ?? 'N/A' }}</span>
                     </td>
                     <td class="px-6 py-4">
-                        <span class="text-sm text-gray-600">{{ $student->phone ?? 'N/A' }}</span>
+                        <span class="text-sm text-slate-600">{{ $student->phone ?? 'N/A' }}</span>
                     </td>
                     <td class="px-6 py-4">
                         <span class="px-3 py-1 rounded-full text-[10px] font-bold uppercase {{ $badgeClass }}">
@@ -148,14 +108,14 @@
                         <button type="button" 
                                 onclick="openModal(this)" 
                                 data-student='@json($studentData)'
-                                class="bg-white text-[#2c3e80] border border-[#2c3e80] px-3 py-1.5 rounded-lg hover:bg-[#2c3e80] hover:text-white transition font-bold text-xs">
+                                class="btn-brand-outline px-3.5 py-1.5 rounded-xl text-xs">
                             View Details
                         </button>
                     </td>
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="6" class="px-6 py-12 text-center text-gray-400 italic">
+                    <td colspan="6" class="px-6 py-12 text-center text-slate-500 italic text-sm">
                         No students found matching your criteria.
                     </td>
                 </tr>
@@ -172,78 +132,78 @@
 <!-- Tailwind Modal -->
 <div id="studentModal" class="fixed inset-0 z-50 hidden overflow-y-auto">
     <!-- Dark Overlay -->
-    <div class="fixed inset-0 bg-black/50 transition-opacity" onclick="closeModal()"></div>
+    <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onclick="closeModal()"></div>
     
     <!-- Modal Card -->
     <div class="relative min-h-screen flex items-start justify-center p-4">
-        <div class="relative bg-white rounded-xl shadow-xl max-w-2xl w-full mx-auto mt-20 p-8 transform transition-all">
+        <div class="relative bg-white rounded-2xl shadow-2xl border border-slate-200 border-t-4 border-t-[#2c3e80] max-w-2xl w-full mx-auto mt-16 p-6 sm:p-8 transform transition-all">
             <!-- Close Button -->
-            <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition">
+            <button onclick="closeModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 transition rounded-lg p-1" aria-label="Close">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
             </button>
 
             <!-- Modal Content -->
             <div id="modalContent">
-                <div class="mb-8">
-                    <h2 id="modalName" class="text-2xl font-bold text-gray-800"></h2>
-                    <p id="modalRoll" class="text-sm text-blue-600 font-bold uppercase tracking-wider mt-1"></p>
+                <div class="mb-6 pb-4 border-b border-slate-100">
+                    <h2 id="modalName" class="text-2xl font-extrabold text-slate-900"></h2>
+                    <p id="modalRoll" class="text-xs text-[#2c3e80] font-bold uppercase tracking-wider mt-1"></p>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8 bg-slate-50 p-4 rounded-xl border border-slate-200/70">
                     <div>
-                        <h4 class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">Parent Information</h4>
-                        <p class="text-sm font-bold text-gray-700">Name: <span id="modalParent" class="font-medium text-gray-600"></span></p>
-                        <p class="text-sm font-bold text-gray-700 mt-2">Phone: <span id="modalPhone" class="font-medium text-gray-600"></span></p>
+                        <h4 class="text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-2">Parent Information</h4>
+                        <p class="text-sm font-bold text-slate-700">Name: <span id="modalParent" class="font-medium text-slate-600"></span></p>
+                        <p class="text-sm font-bold text-slate-700 mt-1.5">Phone: <span id="modalPhone" class="font-medium text-slate-600"></span></p>
                     </div>
                     <div>
-                        <h4 class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">Address</h4>
-                        <p id="modalAddress" class="text-sm text-gray-600 leading-relaxed"></p>
+                        <h4 class="text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-2">Address</h4>
+                        <p id="modalAddress" class="text-sm text-slate-600 leading-relaxed"></p>
                     </div>
                 </div>
 
-                <div class="space-y-8">
+                <div class="space-y-6">
                     <!-- Attendance -->
                     <div>
-                        <h4 class="text-sm font-bold text-gray-800 mb-3 flex items-center gap-2">
-                            <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002-2z"></path></svg>
+                        <h4 class="text-sm font-extrabold text-slate-900 mb-3 flex items-center gap-2">
+                            <svg class="w-4 h-4 text-[#2c3e80]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002-2z"></path></svg>
                             Recent Attendance
                         </h4>
-                        <div class="bg-gray-50 rounded-lg overflow-hidden border border-gray-100">
+                        <div class="bg-slate-50 rounded-xl overflow-x-auto border border-slate-200/80">
                             <table class="w-full text-left text-xs">
                                 <thead>
-                                    <tr class="bg-gray-100 text-gray-500">
-                                        <th class="px-4 py-2 font-bold uppercase">Date</th>
-                                        <th class="px-4 py-2 font-bold uppercase">Status</th>
+                                    <tr class="bg-slate-100 text-slate-600">
+                                        <th class="px-4 py-2.5 font-bold uppercase">Date</th>
+                                        <th class="px-4 py-2.5 font-bold uppercase">Status</th>
                                     </tr>
                                 </thead>
-                                <tbody id="modalAttendance" class="divide-y divide-gray-200"></tbody>
+                                <tbody id="modalAttendance" class="divide-y divide-slate-200/70"></tbody>
                             </table>
                         </div>
                     </div>
 
                     <!-- Marks -->
                     <div>
-                        <h4 class="text-sm font-bold text-gray-800 mb-3 flex items-center gap-2">
-                            <svg class="w-4 h-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                        <h4 class="text-sm font-extrabold text-slate-900 mb-3 flex items-center gap-2">
+                            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
                             Recent Academic Marks
                         </h4>
-                        <div class="bg-gray-50 rounded-lg overflow-hidden border border-gray-100">
+                        <div class="bg-slate-50 rounded-xl overflow-x-auto border border-slate-200/80">
                             <table class="w-full text-left text-xs">
                                 <thead>
-                                    <tr class="bg-gray-100 text-gray-500">
-                                        <th class="px-4 py-2 font-bold uppercase">Subject</th>
-                                        <th class="px-4 py-2 font-bold uppercase">Score</th>
+                                    <tr class="bg-slate-100 text-slate-600">
+                                        <th class="px-4 py-2.5 font-bold uppercase">Subject</th>
+                                        <th class="px-4 py-2.5 font-bold uppercase">Score</th>
                                     </tr>
                                 </thead>
-                                <tbody id="modalMarks" class="divide-y divide-gray-200"></tbody>
+                                <tbody id="modalMarks" class="divide-y divide-slate-200/70"></tbody>
                             </table>
                         </div>
                     </div>
 
                     <!-- Remarks -->
                     <div>
-                        <h4 class="text-sm font-bold text-gray-800 mb-3 flex items-center gap-2">
-                            <svg class="w-4 h-4 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"></path></svg>
+                        <h4 class="text-sm font-extrabold text-slate-900 mb-3 flex items-center gap-2">
+                            <svg class="w-4 h-4 text-[#b45309]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"></path></svg>
                             Latest Remarks
                         </h4>
                         <div id="modalRemarks" class="space-y-3"></div>
@@ -274,10 +234,10 @@ function openModal(btn) {
             const tr = document.createElement('tr');
 
             const dateTd = document.createElement('td');
-            dateTd.className = 'px-4 py-2 text-gray-600';
+            dateTd.className = 'px-4 py-2 text-slate-700';
             dateTd.textContent = rec.date;
 
-            const statusBadge = rec.status === 'Present' ? 'text-green-600 font-bold' : 'text-red-600 font-bold';
+            const statusBadge = rec.status === 'Present' ? 'text-emerald-700 font-bold' : 'text-red-600 font-bold';
             const statusTd = document.createElement('td');
             statusTd.className = 'px-4 py-2 ' + statusBadge;
             statusTd.textContent = rec.status;
@@ -290,7 +250,7 @@ function openModal(btn) {
         const tr = document.createElement('tr');
         const td = document.createElement('td');
         td.colSpan = 2;
-        td.className = 'px-4 py-4 text-center text-gray-400 italic';
+        td.className = 'px-4 py-4 text-center text-slate-500 italic';
         td.textContent = 'No attendance records found.';
         tr.appendChild(td);
         attBody.appendChild(tr);
@@ -304,7 +264,7 @@ function openModal(btn) {
             const tr = document.createElement('tr');
 
             const subjectTd = document.createElement('td');
-            subjectTd.className = 'px-4 py-2 text-gray-600';
+            subjectTd.className = 'px-4 py-2 text-slate-700';
             subjectTd.textContent = m.subject;
 
             const scoreTd = document.createElement('td');
@@ -319,7 +279,7 @@ function openModal(btn) {
         const tr = document.createElement('tr');
         const td = document.createElement('td');
         td.colSpan = 2;
-        td.className = 'px-4 py-4 text-center text-gray-400 italic';
+        td.className = 'px-4 py-4 text-center text-slate-500 italic';
         td.textContent = 'No marks recorded.';
         tr.appendChild(td);
         marksBody.appendChild(tr);
@@ -331,14 +291,14 @@ function openModal(btn) {
     if (data.remarks.length > 0) {
         data.remarks.forEach(r => {
             const card = document.createElement('div');
-            card.className = 'bg-gray-50 p-3 rounded-lg border border-gray-100';
+            card.className = 'bg-slate-50 p-3 rounded-xl border border-slate-200/80';
 
             const dateP = document.createElement('p');
-            dateP.className = 'text-[10px] font-bold text-gray-400 uppercase tracking-tighter mb-1';
+            dateP.className = 'text-[10px] font-bold text-slate-500 uppercase tracking-tighter mb-1';
             dateP.textContent = r.date;
 
             const textP = document.createElement('p');
-            textP.className = 'text-xs text-gray-600 italic leading-relaxed';
+            textP.className = 'text-xs text-slate-700 italic leading-relaxed';
             textP.textContent = '"' + r.text + '"';
 
             card.appendChild(dateP);
@@ -347,7 +307,7 @@ function openModal(btn) {
         });
     } else {
         const emptyP = document.createElement('p');
-        emptyP.className = 'text-xs text-gray-400 italic';
+        emptyP.className = 'text-xs text-slate-500 italic';
         emptyP.textContent = 'No remarks provided yet.';
         remarksDiv.appendChild(emptyP);
     }

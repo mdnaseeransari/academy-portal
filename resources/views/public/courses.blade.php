@@ -7,9 +7,6 @@
 <!-- Page Header -->
 <section class="bg-gradient-to-br from-[#1e2d5e] via-[#2c3e80] to-[#1e2d5e] text-white py-14 sm:py-16">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <span class="inline-flex items-center rounded-full bg-amber-400/20 border border-amber-300/40 px-4 py-1 text-xs font-bold uppercase tracking-widest text-amber-200 mb-4">
-            Session 2027-28
-        </span>
         <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight mb-3">Courses &amp; Fee Structure</h1>
         <p class="text-base sm:text-lg text-slate-200">Session 2027-28</p>
     </div>

@@ -358,4 +358,87 @@
         </div>
     </div>
 </section>
+
+@php
+    $showNewYearPopup = now('Asia/Kolkata')->lte(\Carbon\Carbon::parse('2027-01-10 23:59:59', 'Asia/Kolkata'));
+@endphp
+
+@if($showNewYearPopup)
+<!-- Happy New Year 2027 Popup (until 10 January 2027, Asia/Kolkata) -->
+<div id="newYearPopupModal"
+     role="dialog"
+     aria-modal="true"
+     aria-label="Happy New Year 2027 from Optimal Classes"
+     class="fixed inset-0 z-[10000] hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-3 sm:p-6">
+    <div id="newYearPopupFrame" class="relative flex flex-col items-end max-w-full max-h-[85vh]">
+        <button type="button"
+                id="closeNewYearPopup"
+                aria-label="Close New Year popup"
+                class="mb-2 inline-flex items-center justify-center w-10 h-10 rounded-full bg-white text-slate-900 hover:bg-amber-400 hover:text-slate-950 shadow-xl border-2 border-[#2c3e80] transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+        </button>
+        <img id="newYearPopupImage"
+             src="{{ asset('images/new-year-2027.webp') }}"
+             alt="Happy New Year 2027 greeting poster from Optimal Classes, Kakarmatta, Varanasi — wishing students and families good health, happiness, and continued success."
+             width="1086"
+             height="1448"
+             decoding="async"
+             class="block w-auto h-auto max-w-full max-h-[calc(85vh-3rem)] object-contain rounded-2xl shadow-2xl border-2 border-white/80 bg-white">
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const modal = document.getElementById('newYearPopupModal');
+        const closeBtn = document.getElementById('closeNewYearPopup');
+        const posterImg = document.getElementById('newYearPopupImage');
+        if (!modal || !closeBtn || !posterImg) return;
+
+        // Visible only through 10 January 2027 23:59:59 IST (UTC+05:30)
+        const cutoffMs = Date.parse('2027-01-10T23:59:59+05:30');
+        if (Date.now() > cutoffMs) return;
+
+        const sessionKey = 'optimal_new_year_2027_shown';
+        try {
+            if (sessionStorage.getItem(sessionKey)) return;
+            sessionStorage.setItem(sessionKey, '1');
+        } catch (err) {
+            // Proceed if sessionStorage is unavailable
+        }
+
+        const previousOverflow = document.body.style.overflow;
+        const openPopup = function () {
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+            closeBtn.focus();
+        };
+
+        const closePopup = function () {
+            if (modal.classList.contains('hidden')) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = previousOverflow;
+        };
+
+        closeBtn.addEventListener('click', closePopup);
+
+        modal.addEventListener('click', function (e) {
+            if (e.target !== posterImg && !closeBtn.contains(e.target)) {
+                closePopup();
+            }
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+                closePopup();
+            }
+        });
+
+        openPopup();
+    });
+</script>
+@endif
 @endsection
