@@ -20,6 +20,8 @@
         <div class="gallery-masonry">
             @php
                 $newImages = [
+                    'gallery1/gallery1-05.webp',
+                    'gallery1/gallery1-06.webp',
                     'gallery1/gallery1-01.webp',
                     'gallery1/gallery1-02.webp',
                     'gallery1/gallery1-03.webp',
